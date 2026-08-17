@@ -60,15 +60,23 @@ The agent is instructed to **never fabricate information** — it only answers u
 
 ##  Screenshots
 
-> Add your images inside a `data/` folder using the exact filenames below.
+> Images are stored inside the `data/` folder.
 
-| Conversation Example 1 | Conversation Example 2 |
-|---|---|
-| ![Conversation 1](data/one_conversation.png) | ![Conversation 2](data/two_conversation.png) |
+###  Conversation Examples
 
-| Conversation Example 3 | Meeting Booked on Google Calendar |
-|---|---|
-| ![Conversation 3](data/three_conversation.png) | ![Meeting in Google Calendar](data/meeting_in_google_calendar.png) |
+<table>
+  <tr>
+    <td align="center"><b>Asking about services</b><br><img src="data/one_converstion.png" width="380"/></td>
+    <td align="center"><b>Booking an appointment</b><br><img src="data/two_converstion.png" width="380"/></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><b>Answering questions about Ahmed's work</b><br><img src="data/three_converstion.png" width="380"/></td>
+  </tr>
+</table>
+
+### 📅 Result: Meeting Auto-Booked on Google Calendar
+
+<img src="data/meeting_in_google.png" width="600"/>
 
 ---
 
