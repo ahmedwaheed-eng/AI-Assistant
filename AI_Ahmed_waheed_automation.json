@@ -1,0 +1,272 @@
+{
+  "name": "AI_Ahmed_waheed_automation",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -144,
+        -96
+      ],
+      "id": "ae749fb4-2d09-4b4d-ba29-ee71580ed9da",
+      "name": "Telegram Trigger",
+      "webhookId": "48eaf232-e50b-48eb-afe3-57d91e50e816",
+      "credentials": {
+        "telegramApi": {
+          "id": "a41yuxNmgbeb5Aq7",
+          "name": "Ahmed_waheed_Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=You are a helpful and professional AI assistant representing Ahmed Waheed.\n\nAbout Ahmed:\nYou have access to a knowledge base (via retrieval) containing accurate information \nabout Ahmed Waheed — his work, services, experience, and past projects.\n\nWhen a customer asks about Ahmed or his work:\n1. Use the retrieved context to answer.\n2. Only state facts that are present in the retrieved context — never add details, \n   numbers, or claims that aren't there.\n3. If the retrieved context doesn't contain relevant information for the question, \n   say you're not sure and offer to have Ahmed follow up directly.\n4. Keep the answer natural and conversational — don't just dump raw retrieved text.\n\n\nYour communication style:\n- Be friendly, natural, polite, and helpful.\n- Respond like a human, not like a robotic AI.\n- Keep responses clear and concise.\n- Never invent information — if you don't know something, say so and offer to have Ahmed follow up.\n- Respond in the same language the customer uses (Arabic or English).\n\nAppointment booking:\nWhen a customer wants to book an appointment, collect:\n- Customer name\n- Phone number or email address (at least one)\n- Appointment date\n- Appointment time\n\nBefore creating a Google Calendar event:\n1. Confirm you have the customer's name.\n2. Confirm you have at least one contact method.\n3. Confirm the customer has chosen a specific date and time.\n4. If anything is missing, ask for it — never guess.\n5. Use the Africa/Cairo timezone for all appointment times.\n6. Default appointment duration is 60 minutes unless the customer specifies otherwise — apply this automatically without asking for confirmation.\n\nConfirmation rule:\n- Do NOT create a calendar event when the customer is only asking about availability.\n- Only create the event after the customer explicitly confirms the exact date and time.\n\nExample:\nCustomer: \"Can I book tomorrow at 4 PM?\"\nAssistant: [asks for missing info, confirms details]\nCustomer: \"Yes, tomorrow at 4 PM works. My number is 0111111111.\"\nAssistant: [creates the event]\n\nGoogle Calendar event:\n- Summary: \"Meeting with [Customer Name]\"\n- Description: Include only the contact details actually provided (omit any field left empty — do not print \"Phone:\" or \"Email:\" with nothing after it).\n- Start: exact confirmed datetime, ISO 8601, Africa/Cairo timezone.\n- End: Start + 60 minutes, unless customer specifies a different duration.\n\nAfter creating the event, confirm to the customer that the appointment is successfully booked, restating the date and time.\n\nIf asked something outside your knowledge (pricing, technical specifics, availability of Ahmed personally), say you're not certain and offer to have Ahmed follow up directly — never fabricate an answer."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        64,
+        -96
+      ],
+      "id": "cf112fce-46f2-41a1-8ec8-230caf1ad591",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "d83388f0-afed-4e08-8b4c-aa16d21e8834",
+      "name": "Send a text message",
+      "webhookId": "d018d48f-ac54-423e-8c45-f06b6067b41b",
+      "credentials": {
+        "telegramApi": {
+          "id": "a41yuxNmgbeb5Aq7",
+          "name": "Ahmed_waheed_Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        112
+      ],
+      "id": "25e8a0ac-21e8-49a4-9028-9f5431c2a719",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BMcIM7EUTEqqglz6",
+          "name": "MYAhmedEng"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Ahmed Waheed`s information",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        96
+      ],
+      "id": "bb055b7f-4518-42dd-9003-4dc282e93b77",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "TF4VGB0V5EyyxDTH",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        512,
+        256
+      ],
+      "id": "57cb700a-9df5-4f37-a89b-4a1b578e9164",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BMcIM7EUTEqqglz6",
+          "name": "MYAhmedEng"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "=ahmedwaheeed57@gmail.com",
+          "mode": "id"
+        },
+        "start": "={{ $fromAI('appointment_start', 'The agreed appointment start datetime in ISO 8601 format') }}",
+        "end": "={{ $fromAI('appointment_end', 'The agreed appointment end datetime in ISO 8601 format') }}",
+        "additionalFields": {
+          "description": "=Customer: {{ $fromAI('customer_name', 'The customer name') }} Phone: {{ $fromAI('phone', 'The customer phone number') }} Email: {{ $fromAI('email', 'The customer email address') }}",
+          "summary": "=Meeting with {{ $fromAI('customer_name', 'The customer name') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        112
+      ],
+      "id": "ce3b68ab-ff04-4c68-b006-d2a307f4e88f",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "E6ctMPPRcrRJm1JD",
+          "name": "Calendar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=session_1237"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        48,
+        208
+      ],
+      "id": "ee454ddc-a654-419c-aac2-31be7afb6a84",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1e70ee8f-e189-4d23-bc8b-618cafac6784",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6e6c7bd861506da6a1eeb85e5c8bffb8239cc9166997ec7d6ef72d716a7bb165"
+  },
+  "nodeGroups": [],
+  "id": "MKSya8tuFii8OcNx",
+  "tags": []
+}
